@@ -1,6 +1,6 @@
 # finance-tracker-cli — трекер личных финансов
 
-Консольная утилита для учёта доходов и расходов. Она читает список транзакций из JSON или CSV, фильтрует операции по категории, минимальной сумме и диапазону дат, рассчитывает доходы, расходы, баланс, расходы по категориям и средний расход.
+Консольная программа на Python для учёта личных доходов и расходов. Она загружает транзакции из JSON или CSV, фильтрует операции по категории, минимальной сумме и диапазону дат, а также рассчитывает доходы, расходы, баланс, средний расход и расходы по категориям.
 
 ## Структура проекта
 
@@ -16,13 +16,15 @@ finance-tracker-cli/
 ├── data/
 │   ├── transactions.json
 │   └── transactions.csv
-├── src/finance_tracker/
+├── src/
 │   ├── __init__.py
-│   ├── logger.py
-│   ├── factories/
-│   ├── decorators/
-│   ├── analyzers/
-│   └── pipeline/
+│   └── finance_tracker/
+│       ├── __init__.py
+│       ├── logger.py
+│       ├── factories/
+│       ├── decorators/
+│       ├── analyzers/
+│       └── pipeline/
 ├── tests/
 │   ├── __init__.py
 │   ├── test_factories.py
@@ -36,7 +38,11 @@ finance-tracker-cli/
 
 ## Требования и установка
 
-Python 3.10 или новее. В PyCharm откройте корневую папку проекта, создайте виртуальное окружение и в терминале выполните:
+Для работы требуется Python 3.10 или новее.
+
+1. Откройте корневую папку проекта в PyCharm.
+2. Активируйте виртуальное окружение.
+3. Откройте PowerShell в папке проекта и установите зависимости:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -44,60 +50,118 @@ python -m pip install -r requirements.txt
 
 ## Формат входных данных
 
-JSON — список словарей. Каждая транзакция содержит `amount` (число), `category` (строка), `date` (YYYY-MM-DD), `type` (`income` или `expense`). Пример находится в `data/transactions.json`. Также поддерживается CSV с заголовками `amount,category,date,type`.
+Поддерживаются два формата:
 
-## Аргументы CLI
+- **JSON** — список словарей с полями `amount`, `category`, `date`, `type`.
+- **CSV** — таблица с заголовками `amount,category,date,type`.
+
+Поле `amount` содержит сумму операции, `category` — категорию, `date` — дату в формате `YYYY-MM-DD`, `type` — тип операции (`income` или `expense`).
+
+Примеры входных файлов находятся в папке `data/`.
+
+## Аргументы командной строки
 
 | Аргумент | Назначение |
 |---|---|
-| `-i`, `--input` | обязательный путь к JSON/CSV |
-| `-o`, `--output` | обязательный путь к JSON-результату |
-| `-m`, `--mode` | обязательный режим: `process`, `analyze`, `stats` |
-| `-v`, `--verbose` | подробный DEBUG-лог |
-| `--category` | фильтр по категории |
-| `--min-amount` | минимальная сумма |
-| `--start` | начальная дата диапазона |
-| `--end` | конечная дата диапазона |
+| `-i`, `--input` | Путь к входному JSON- или CSV-файлу |
+| `-o`, `--output` | Путь для сохранения результата в JSON |
+| `-m`, `--mode` | Режим работы: `process`, `analyze` или `stats` |
+| `-v`, `--verbose` | Включение подробного DEBUG-логирования |
+| `--category` | Фильтр по категории |
+| `--min-amount` | Минимальная сумма транзакции |
+| `--start` | Начальная дата диапазона |
+| `--end` | Конечная дата диапазона |
 
 ## Примеры запуска
 
+Все команды выполняются из корневой папки проекта в PowerShell.
+
+Посмотреть справку:
+
 ```powershell
 python main.py --help
+```
+
+Обработать транзакции выбранной категории:
+
+```powershell
 python main.py -i data/transactions.json -o data/output.json --mode process --category продукты
+```
+
+Проанализировать операции с минимальной суммой:
+
+```powershell
 python main.py -i data/transactions.json -o data/output.json --mode analyze --min-amount 2000
+```
+
+Рассчитать статистику за период:
+
+```powershell
 python main.py -i data/transactions.json -o data/output.json --mode stats --start 2026-11-01 --end 2026-11-30
+```
+
+Загрузить CSV и включить подробное логирование:
+
+```powershell
 python main.py -i data/transactions.csv -o data/output.json --mode stats --verbose
 ```
 
-Результат сохраняется в JSON. Логи выводятся в консоль и дописываются в `data/app.log`. Коды завершения: `0` — успех, `1` — ошибка файла/ввода-вывода, `2` — ошибка аргументов argparse, `3` — некорректные данные.
+Результат сохраняется в JSON. Логи выводятся в консоль и записываются в `data/app.log`.
 
-## Тесты и покрытие
+Коды завершения:
+- `0` — программа выполнена успешно;
+- `1` — ошибка файла или ввода-вывода;
+- `2` — ошибка аргументов командной строки;
+- `3` — некорректные входные данные.
+
+## Тестирование
+
+Для запуска тестов выполните:
 
 ```powershell
 python -m pytest tests/ -v
-coverage run --source=src/finance_tracker -m pytest tests/
-coverage report -m
 ```
 
-Контрольная проверка текущей версии: 40 тестов пройдены, покрытие пакета `src/finance_tracker` — 97%. При повторной проверке на другом компьютере показатели могут незначительно отличаться.
-
-## Профилирование
+Для проверки покрытия кода:
 
 ```powershell
-python -m cProfile -s cumulative main.py -i data/transactions.json --output data/profile_stats.json --mode stats
+python -m coverage run --source=src/finance_tracker -m pytest tests/ -q
+python -m coverage report -m
+```
+
+Результат контрольной проверки текущей версии:
+- пройдено 40 тестов;
+- покрытие пакета `src/finance_tracker` — 97%.
+
+Показатели могут отличаться при запуске на другом компьютере.
+
+## Профилирование и оптимизация
+
+Для профилирования программы используется стандартный модуль `cProfile`:
+
+```powershell
+python -m cProfile -s cumulative -o data/profile_stats.prof main.py -i data/transactions.json -o data/output.json --mode stats
+```
+
+Для измерения времени работы фильтров и режимов CLI:
+
+```powershell
 python profile_timeit.py
 ```
 
-`cProfile` показывает наиболее затратные функции. `profile_timeit.py` сравнивает два фильтра и время трёх режимов CLI. Фактические цифры зависят от компьютера и версии Python.
+В проекте оптимизирован метод расчёта статистики: необходимые показатели вычисляются за один проход по транзакциям, вместо повторного обхода списка для каждого показателя.
 
-## Пример команд для PowerShell
+Фактическое время выполнения зависит от компьютера и версии Python.
 
-Команды также собраны в `examples/demo_usage.ps1`. Для Linux/macOS есть `examples/demo_usage.sh`.
+## Примеры команд
+
+Дополнительные примеры запуска находятся в папке `examples/`:
+- `demo_usage.ps1` — команды для Windows PowerShell;
+- `demo_usage.sh` — команды для Linux и macOS.
 
 ## Авторство
 
-Перед сдачей заполните личные данные:
+Автор: Баженова Анна
+Группа: ИТ-3 
+GitHub: https://github.com/Anuusyff/finance-tracker-cli
 
-- Автор: [Фамилия Имя]
-- Группа: [номер группы]
-- GitHub: [ссылка на публичный репозиторий]
