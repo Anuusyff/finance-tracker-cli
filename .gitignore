@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.coverage.*
+data/output.json
+data/output.csv
+data/app.log
+*.prof
+data/profile_*.json
+data/profile_*.prof
+
+# Результаты запусков и профилирования
+data/output*.json
+data/profile*.json
+data/profile*.prof
