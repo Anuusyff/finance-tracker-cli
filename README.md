@@ -161,7 +161,6 @@ python profile_timeit.py
 
 ## Авторство
 
-Автор: Баженова Анна
-Группа: ИТ-3 
-GitHub: https://github.com/Anuusyff/finance-tracker-cli
-
+- **Автор:** Баженова Анна
+- **Группа:** ИТ-3
+- **GitHub:** https://github.com/Anuusyff/finance-tracker-cli
